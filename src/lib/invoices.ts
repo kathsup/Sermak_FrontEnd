@@ -86,3 +86,13 @@ export function formatMoney(amount: number) {
     maximumFractionDigits: 2,
   })}`;
 }
+
+// Factura POR_ENVIAR cuyo día de pago ya pasó (se calcula al mostrar, no se guarda)
+export function isLate(invoice: Invoice) {
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: TIME_ZONE,
+  });
+  return (
+    invoice.status === "POR_ENVIAR" && toDateInput(invoice.dueDate) < today
+  );
+}

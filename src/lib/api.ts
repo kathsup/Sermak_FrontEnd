@@ -23,3 +23,20 @@ export async function api<T>(
   }
   return data;
 }
+
+// Descarga un archivo (PDF, Excel): hace falta el token, así que no sirve un enlace normal
+export async function apiDownload(path: string, fileName: string) {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: { ...(token && { Authorization: `Bearer ${token}` }) },
+  });
+  if (!response.ok) throw new Error("No se pudo descargar el archivo");
+
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}

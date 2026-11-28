@@ -22,7 +22,6 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: <DashboardIcon /> },
   { label: "Clientes", href: "/clientes", icon: <PeopleIcon /> },
   { label: "Facturas", href: "/facturas", icon: <ReceiptLongIcon /> },
-  { label: "Suministros", href: "/suministros", icon: <Inventory2Icon /> },
   { label: "Informes", href: "/informes", icon: <AssessmentIcon /> },
   { label: "Configuración", href: "/configuracion", icon: <SettingsIcon /> },
 ];

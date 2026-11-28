@@ -36,6 +36,7 @@ import type { Client } from "@/lib/clients";
 import {
   formatDate,
   formatMoney,
+  isLate,
   statusColors,
   statusLabels,
   statusTransitions,
@@ -55,6 +56,28 @@ const statusActionLabels: Record<InvoiceStatus, string> = {
   VENCIDA: "Marcar como vencida",
   ANULADA: "Anular factura",
 };
+
+// Chip de estado; si la factura sigue sin enviarse y su día de pago ya pasó,
+// se le agrega un chip extra de "Vencida"
+const renderStatus = (invoice: Invoice) => (
+  <Stack
+    direction="row"
+    spacing={0.5}
+    useFlexGap
+    sx={{ alignItems: "center", flexWrap: "wrap" }}
+  >
+    <Chip
+      label={statusLabels[invoice.status]}
+      color={statusColors[invoice.status]}
+      size="small"
+    />
+    {isLate(invoice) && (
+      <Tooltip title="El día de pago ya pasó y la factura sigue sin enviarse">
+        <Chip label="Vencida" color="error" variant="outlined" size="small" />
+      </Tooltip>
+    )}
+  </Stack>
+);
 
 export default function InvoicesList() {
   const [search, setSearch] = useState("");
@@ -287,13 +310,7 @@ export default function InvoicesList() {
                     </TableCell>
                     <TableCell>{formatDate(invoice.issueDate)}</TableCell>
                     <TableCell>{formatDate(invoice.dueDate)}</TableCell>
-                    <TableCell>
-                      <Chip
-                        label={statusLabels[invoice.status]}
-                        color={statusColors[invoice.status]}
-                        size="small"
-                      />
-                    </TableCell>
+                    <TableCell>{renderStatus(invoice)}</TableCell>
                     <TableCell align="right">
                       {renderActions(invoice)}
                     </TableCell>
@@ -309,16 +326,13 @@ export default function InvoicesList() {
               <Paper key={invoice.id} sx={{ p: 2 }}>
                 <Stack
                   direction="row"
+                  spacing={1}
                   sx={{ justifyContent: "space-between", alignItems: "center" }}
                 >
                   <Typography sx={{ fontWeight: 600 }}>
                     Factura {invoice.number}
                   </Typography>
-                  <Chip
-                    label={statusLabels[invoice.status]}
-                    color={statusColors[invoice.status]}
-                    size="small"
-                  />
+                  {renderStatus(invoice)}
                 </Stack>
                 <Typography>{invoice.client.name}</Typography>
                 <Typography
