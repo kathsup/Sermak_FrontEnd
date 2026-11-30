@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -15,6 +14,7 @@ import {
   Menu,
   MenuItem,
   Paper,
+  Skeleton,
   Snackbar,
   Stack,
   Table,
@@ -43,6 +43,8 @@ import {
   type Invoice,
   type InvoiceStatus,
 } from "@/lib/invoices";
+import EmptyState from "@/components/common/EmptyState";
+import ErrorState from "@/components/common/ErrorState";
 import InvoiceFormDialog from "./InvoiceFormDialog";
 
 // El back solo deja editar facturas en estos estados
@@ -106,7 +108,7 @@ export default function InvoicesList() {
     api<Client[]>("/clients")
       .then(setClients)
       .catch((e) => setError(e.message));
-  }, []);
+  }, [version]);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,6 +139,12 @@ export default function InvoicesList() {
   function handleSaved(msg: string) {
     setDialog(null);
     setMessage(msg);
+    setVersion((v) => v + 1);
+  }
+
+  function retry() {
+    setError("");
+    setInvoices(null);
     setVersion((v) => v + 1);
   }
 
@@ -171,6 +179,8 @@ export default function InvoicesList() {
       setWorking(false);
     }
   }
+
+  const hasFilters = search !== "" || status !== "all" || clientId !== "all";
 
   const pendingTitle =
     pending &&
@@ -272,13 +282,45 @@ export default function InvoicesList() {
         </Button>
       </Stack>
 
-      {error && <Alert severity="error">{error}</Alert>}
-      {!error && !invoices && <CircularProgress />}
-      {!error && invoices && invoices.length === 0 && (
-        <Paper sx={{ p: 3, textAlign: "center" }}>
-          <Typography color="text.secondary">No hay facturas</Typography>
+      {error && (
+        <Paper>
+          <ErrorState message={error} onRetry={retry} />
         </Paper>
       )}
+
+      {!error && !invoices && (
+        <Stack spacing={1.5}>
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} variant="rounded" height={56} />
+          ))}
+        </Stack>
+      )}
+
+      {!error && invoices && invoices.length === 0 && (
+        <Paper>
+          {hasFilters ? (
+            <EmptyState
+              title="Sin resultados"
+              description="Prueba con otra búsqueda o cambia los filtros."
+            />
+          ) : (
+            <EmptyState
+              title="Aún no hay facturas"
+              description="Registra la primera para empezar a dar seguimiento a los cobros."
+              action={
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => setDialog({ invoice: null })}
+                >
+                  Nueva Factura
+                </Button>
+              }
+            />
+          )}
+        </Paper>
+      )}
+
       {!error && invoices && invoices.length > 0 && (
         <>
           {/* Pantallas medianas y grandes: tabla */}

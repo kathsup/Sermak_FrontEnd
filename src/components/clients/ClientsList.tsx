@@ -5,10 +5,10 @@ import {
   Alert,
   Button,
   Chip,
-  CircularProgress,
   IconButton,
   MenuItem,
   Paper,
+  Skeleton,
   Snackbar,
   Stack,
   Table,
@@ -27,6 +27,8 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import EditIcon from "@mui/icons-material/Edit";
 import { api } from "@/lib/api";
 import type { Client } from "@/lib/clients";
+import EmptyState from "@/components/common/EmptyState";
+import ErrorState from "@/components/common/ErrorState";
 import ClientFormDialog from "./ClientFormDialog";
 
 export default function ClientsList() {
@@ -69,6 +71,12 @@ export default function ClientsList() {
     setVersion((v) => v + 1);
   }
 
+  function retry() {
+    setError("");
+    setClients(null);
+    setVersion((v) => v + 1);
+  }
+
   async function toggleActive(client: Client) {
     try {
       await api(`/clients/${client.id}`, {
@@ -80,6 +88,8 @@ export default function ClientsList() {
       setError((e as Error).message);
     }
   }
+
+  const hasFilters = search !== "" || active !== "all";
 
   const renderActions = (client: Client) => (
     <>
@@ -129,13 +139,45 @@ export default function ClientsList() {
         </Button>
       </Stack>
 
-      {error && <Alert severity="error">{error}</Alert>}
-      {!error && !clients && <CircularProgress />}
-      {!error && clients && clients.length === 0 && (
-        <Paper sx={{ p: 3, textAlign: "center" }}>
-          <Typography color="text.secondary">No hay clientes</Typography>
+      {error && (
+        <Paper>
+          <ErrorState message={error} onRetry={retry} />
         </Paper>
       )}
+
+      {!error && !clients && (
+        <Stack spacing={1.5}>
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} variant="rounded" height={56} />
+          ))}
+        </Stack>
+      )}
+
+      {!error && clients && clients.length === 0 && (
+        <Paper>
+          {hasFilters ? (
+            <EmptyState
+              title="Sin resultados"
+              description="Prueba con otra búsqueda o cambia el filtro."
+            />
+          ) : (
+            <EmptyState
+              title="Aún no hay clientes"
+              description="Crea el primero para empezar a registrar facturas."
+              action={
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => setDialog({ client: null })}
+                >
+                  Nuevo Cliente
+                </Button>
+              }
+            />
+          )}
+        </Paper>
+      )}
+
       {!error && clients && clients.length > 0 && (
         <>
           {/* Pantallas medianas y grandes: tabla */}

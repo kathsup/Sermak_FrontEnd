@@ -23,7 +23,6 @@ const navItems = [
   { label: "Clientes", href: "/clientes", icon: <PeopleIcon /> },
   { label: "Facturas", href: "/facturas", icon: <ReceiptLongIcon /> },
   { label: "Informes", href: "/informes", icon: <AssessmentIcon /> },
-  { label: "Configuración", href: "/configuracion", icon: <SettingsIcon /> },
 ];
 
 type SidebarProps = {

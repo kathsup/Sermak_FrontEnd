@@ -5,13 +5,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
   Paper,
+  Skeleton,
   Snackbar,
   Stack,
   Typography,
@@ -23,6 +23,7 @@ import { api, apiDownload } from "@/lib/api";
 import { formatMoney } from "@/lib/invoices";
 import { formatDay } from "@/lib/reports";
 import type { UnpaidReport } from "@/lib/reports";
+import ErrorState from "@/components/common/ErrorState";
 import ClientReportCard from "./ClientReportCard";
 
 type Action = "pdf" | "excel" | "send";
@@ -31,6 +32,7 @@ type Notice = { message: string; severity: "success" | "error" };
 export default function ReportView() {
   const [report, setReport] = useState<UnpaidReport | null>(null);
   const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState<Action | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [notice, setNotice] = useState<Notice>({
@@ -53,7 +55,13 @@ export default function ReportView() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [version]);
+
+  function retry() {
+    setError("");
+    setReport(null);
+    setVersion((v) => v + 1);
+  }
 
   function notify(message: string, severity: Notice["severity"]) {
     setNotice({ message, severity });
@@ -90,8 +98,33 @@ export default function ReportView() {
     }
   }
 
-  if (error) return <Alert severity="error">{error}</Alert>;
-  if (!report) return <CircularProgress />;
+  if (error) {
+    return (
+      <Paper>
+        <ErrorState message={error} onRetry={retry} />
+      </Paper>
+    );
+  }
+
+  if (!report) {
+    return (
+      <Stack spacing={2}>
+        <Skeleton variant="rounded" height={40} />
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
+          }}
+        >
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} variant="rounded" height={88} />
+          ))}
+        </Box>
+        <Skeleton variant="rounded" height={200} />
+      </Stack>
+    );
+  }
 
   const stats = [
     { label: "Total por cobrar", value: formatMoney(report.total) },
